@@ -1,0 +1,92 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum WatchType {
+  commerciale
+  concurrentielle
+  technologique
+  reglementaire
+}
+
+enum Role {
+  administrateur
+  responsable
+  contributeur
+  lecture
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  role         Role     @default(contributeur)
+  createdAt    DateTime @default(now())
+  auditLogs    AuditLog[]
+}
+
+model Source {
+  id            String    @id @default(cuid())
+  name          String
+  url           String
+  type          String
+  category      WatchType
+  country       String    @default("Non communiqué")
+  frequency     String    @default("Tous les 2 jours")
+  status        String    @default("À tester")
+  lastSuccessAt DateTime?
+  active        Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  collectionRuns CollectionRun[]
+  items          Item[]
+}
+
+model Item {
+  id           String    @id @default(cuid())
+  title        String
+  excerpt      String
+  author       String
+  sourceName   String
+  sourceUrl    String
+  sourceId     String?
+  source       Source?   @relation(fields: [sourceId], references: [id])
+  publishedAt  String
+  collectedAt  DateTime  @default(now())
+  country      String    @default("Non communiqué")
+  watch        WatchType
+  externality  String    @default("Aucune")
+  reliability  Float?
+  fingerprint  String    @unique
+  scoreHistory Json      @default("[]")
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  archive      Boolean   @default(true)
+}
+
+model CollectionRun {
+  id             String   @id @default(cuid())
+  startedAt      DateTime @default(now())
+  finishedAt     DateTime?
+  status         String
+  sourceId       String?
+  source         Source?  @relation(fields: [sourceId], references: [id])
+  itemsCreated   Int      @default(0)
+  itemsDuplicated Int     @default(0)
+  errorMessage   String?
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  action    String
+  details   String
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+}

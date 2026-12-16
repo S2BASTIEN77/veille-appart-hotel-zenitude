@@ -32,7 +32,7 @@ export default function WatchPage({ watch }: { watch: WatchType }) {
         <h1 className="mt-1 text-2xl font-bold text-[#1b3026]">{labels[watch]}</h1>
       </div>
 
-      <div className="mb-5 grid gap-3 rounded-xl border border-[#dde6e0] bg-white p-4 md:grid-cols-[1fr_180px_180px_auto]">
+      <div className="mb-5 grid gap-3 rounded-xl border border-[#dfdacb] bg-[#fffefa] p-4 shadow-[0_10px_24px_rgba(40,55,48,.04)] md:grid-cols-[1fr_180px_180px_auto]">
         <label className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-[#87958e]" size={16} />
           <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Mot-clé, source ou auteur" className="h-10 w-full rounded-lg border border-[#d9e2dc] pl-9 pr-3 text-sm" />

@@ -34,8 +34,13 @@ Ouvrir `http://localhost:3000`.
 
 ## Limites actuelles
 
-Les données sont conservées dans `localStorage` du navigateur. Cette première version n'est donc pas encore synchronisée entre appareils ni prête comme système interne multi-utilisateurs.
+Une première version locale conserve les données dans `localStorage`. Une persistance PostgreSQL/Prisma est ajoutée pour les environnements Docker, avec sources, éléments, journaux de collecte et empreinte anti-doublon.
 
-La base PostgreSQL, les comptes sécurisés, les sauvegardes centralisées, les notifications et le déclenchement automatique toutes les deux jours restent à installer avec les fournisseurs choisis dans la Phase 1.
+Les comptes sécurisés multi-utilisateurs, les notifications e-mail, les pièces jointes et les sauvegardes centralisées doivent être configurés avec les identifiants et la politique RGPD de l'établissement avant la mise en production.
 
 Toute publication réelle doit être vérifiée par un humain avant qualification. Le système ne résume ni ne reformule les articles et ne prend aucune décision stratégique.
+
+## Documentation
+
+- [`Guide d'installation`](docs/GUIDE_INSTALLATION.md)
+- [`Phase 1 - Conception`](docs/PHASE_1_CONCEPTION.md)

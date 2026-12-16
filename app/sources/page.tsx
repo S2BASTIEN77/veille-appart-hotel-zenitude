@@ -6,7 +6,7 @@ import EmptyState from "../components/EmptyState";
 import { useStore, WatchType } from "../lib/store";
 
 export default function SourcesPage() {
-  const { sources, addSource, removeSource, addItem } = useStore();
+  const { sources, addSource, removeSource, setSourceStatus, addItem } = useStore();
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const [url, setUrl] = useState("");
@@ -24,9 +24,13 @@ export default function SourcesPage() {
       const response = await fetch(`/api/collect?url=${encodeURIComponent(sourceUrl)}&category=${encodeURIComponent(category)}`);
       const data = await response.json();
       if (!response.ok) {
+        const source = sources.find((entry) => entry.url === sourceUrl);
+        if (source) setSourceStatus(source.id, "En échec");
         setCollectionMessage(data.error ?? "Échec de la collecte.");
         return;
       }
+      const source = sources.find((entry) => entry.url === sourceUrl);
+      if (source) setSourceStatus(source.id, "Fonctionnelle", new Date().toLocaleString("fr-FR"));
       for (const item of data.items ?? []) {
         addItem(item);
       }

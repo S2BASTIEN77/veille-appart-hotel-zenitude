@@ -40,6 +40,7 @@ type Store = {
   removeCompetitor: (id: string) => void;
   addSource: (value: Omit<Source, "id" | "status" | "lastSuccess">) => void;
   removeSource: (id: string) => void;
+  setSourceStatus: (id: string, status: Source["status"], lastSuccess?: string) => void;
   addObservation: (value: Omit<Observation, "id" | "createdAt">) => void;
   addDecision: (value: Omit<Decision, "id" | "createdAt">) => void;
 };
@@ -63,13 +64,23 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         const data = JSON.parse(raw);
         setItems(data.items ?? []);
         setCompetitors(data.competitors ?? []);
-        setSources(data.sources ?? []);
+        setSources((data.sources?.length ? data.sources : [
+          { id: "source-legifrance", name: "Légifrance", url: "https://www.legifrance.gouv.fr/rss/jorf/latest", type: "Flux RSS officiel à vérifier", category: "reglementaire", country: "France", frequency: "Tous les 2 jours", status: "À tester", lastSuccess: "Non communiqué" },
+          { id: "source-cnil", name: "CNIL", url: "https://www.cnil.fr/fr/rss.xml", type: "Flux RSS officiel à vérifier", category: "reglementaire", country: "France", frequency: "Tous les 2 jours", status: "À tester", lastSuccess: "Non communiqué" },
+          { id: "source-service-public", name: "Service-Public", url: "https://www.service-public.fr/particuliers/rss/actualites", type: "Flux RSS officiel à vérifier", category: "reglementaire", country: "France", frequency: "Tous les 2 jours", status: "À tester", lastSuccess: "Non communiqué" },
+        ]) as Source[]);
         setObservations(data.observations ?? []);
         setDecisions(data.decisions ?? []);
         setDomains(data.domains ?? ["Accueil", "Hébergement", "Services", "Prix", "Commercialisation", "Technologie", "Conformité", "Environnement"]);
       } catch {
         localStorage.removeItem(STORAGE_KEY);
       }
+    } else {
+      setSources([
+        { id: "source-legifrance", name: "Légifrance", url: "https://www.legifrance.gouv.fr/rss/jorf/latest", type: "Flux RSS officiel à vérifier", category: "reglementaire", country: "France", frequency: "Tous les 2 jours", status: "À tester", lastSuccess: "Non communiqué" },
+        { id: "source-cnil", name: "CNIL", url: "https://www.cnil.fr/fr/rss.xml", type: "Flux RSS officiel à vérifier", category: "reglementaire", country: "France", frequency: "Tous les 2 jours", status: "À tester", lastSuccess: "Non communiqué" },
+        { id: "source-service-public", name: "Service-Public", url: "https://www.service-public.fr/particuliers/rss/actualites", type: "Flux RSS officiel à vérifier", category: "reglementaire", country: "France", frequency: "Tous les 2 jours", status: "À tester", lastSuccess: "Non communiqué" },
+      ]);
     }
     setHydrated(true);
   }, []);
@@ -80,18 +91,23 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [hydrated, items, competitors, sources, observations, decisions, domains]);
 
   const addItem = (value: Omit<Item, "id" | "collectedAt" | "reliabilityHistory">) =>
-    setItems((old) => [{ ...value, id: crypto.randomUUID(), collectedAt: new Date().toISOString(), reliabilityHistory: [] }, ...old]);
+    setItems((old) => {
+      const duplicate = old.some((item) => item.sourceUrl === value.sourceUrl && item.title === value.title);
+      return duplicate ? old : [{ ...value, id: crypto.randomUUID(), collectedAt: new Date().toISOString(), reliabilityHistory: [] }, ...old];
+    });
   const setReliability = (id: string, value: number) =>
     setItems((old) => old.map((item) => item.id === id ? { ...item, reliability: value, reliabilityHistory: [...item.reliabilityHistory, { value, date: new Date().toISOString() }] } : item));
   const addCompetitor = (value: Omit<Competitor, "id">) => setCompetitors((old) => [{ ...value, id: crypto.randomUUID() }, ...old]);
   const removeCompetitor = (id: string) => setCompetitors((old) => old.filter((item) => item.id !== id));
   const addSource = (value: Omit<Source, "id" | "status" | "lastSuccess">) => setSources((old) => [{ ...value, id: crypto.randomUUID(), status: "À tester", lastSuccess: "Non communiqué" }, ...old]);
   const removeSource = (id: string) => setSources((old) => old.filter((item) => item.id !== id));
+  const setSourceStatus = (id: string, status: Source["status"], lastSuccess = "Non communiqué") =>
+    setSources((old) => old.map((item) => item.id === id ? { ...item, status, lastSuccess } : item));
   const addObservation = (value: Omit<Observation, "id" | "createdAt">) => setObservations((old) => [{ ...value, id: crypto.randomUUID(), createdAt: new Date().toISOString() }, ...old]);
   const addDecision = (value: Omit<Decision, "id" | "createdAt">) => setDecisions((old) => [{ ...value, id: crypto.randomUUID(), createdAt: new Date().toISOString() }, ...old]);
 
   return (
-    <StoreContext.Provider value={{ items, competitors, sources, observations, decisions, domains, hydrated, addItem, setReliability, addCompetitor, removeCompetitor, addSource, removeSource, addObservation, addDecision }}>
+    <StoreContext.Provider value={{ items, competitors, sources, observations, decisions, domains, hydrated, addItem, setReliability, addCompetitor, removeCompetitor, addSource, removeSource, setSourceStatus, addObservation, addDecision }}>
       {children}
     </StoreContext.Provider>
   );

@@ -1,0 +1,33 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: zenitude_veille
+      POSTGRES_USER: zenitude
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me-before-production}
+    ports:
+      - "5432:5432"
+    volumes:
+      - zenitude_postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U zenitude -d zenitude_veille"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://zenitude:${POSTGRES_PASSWORD:-change-me-before-production}@postgres:5432/zenitude_veille
+      CRON_SECRET: ${CRON_SECRET:-change-me-before-production}
+      NEXTAUTH_SECRET: ${NEXTAUTH_SECRET:-change-me-before-production}
+    ports:
+      - "3000:3000"
+
+volumes:
+  zenitude_postgres:
